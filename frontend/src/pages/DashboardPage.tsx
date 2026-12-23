@@ -41,9 +41,11 @@ export function DashboardPage() {
   const [memberQuery, setMemberQuery] = useState('');
   const [previewPhoto, setPreviewPhoto] = useState<{ src: string; name: string; subtitle?: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadSummary = async (from = fromDate, to = toDate) => {
     setLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams();
       if (from) params.set('fromDate', from);
@@ -52,6 +54,8 @@ export function DashboardPage() {
         `/dashboard/summary?${params.toString()}`
       );
       setSummary(res.data.data);
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || 'Failed to load dashboard metrics.');
     } finally {
       setLoading(false);
     }
@@ -155,7 +159,18 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {loading || !summary ? (
+      {error ? (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700">
+          <p className="font-semibold">{error}</p>
+          <button
+            type="button"
+            onClick={() => loadSummary()}
+            className="mt-3 rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading || !summary ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
           Loading dashboard metrics...
         </div>

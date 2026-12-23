@@ -81,4 +81,45 @@ public interface ReferralRepository extends JpaRepository<Referral, UUID> {
             @Param("direction") String direction,
             @Param("status") ReferralStatus status
     );
+
+    @Query("""
+            SELECT r FROM Referral r
+            JOIN FETCH r.chapter c
+            JOIN FETCH c.region reg
+            JOIN FETCH r.referringMember refM
+            JOIN FETCH refM.user refU
+            JOIN FETCH r.recipientMember recM
+            JOIN FETCH recM.user recU
+            JOIN FETCH recM.category recCat
+            ORDER BY r.createdAt DESC
+            """)
+    List<Referral> findAllWithDetails();
+
+    @Query("""
+            SELECT r FROM Referral r
+            JOIN FETCH r.chapter c
+            JOIN FETCH c.region reg
+            JOIN FETCH r.referringMember refM
+            JOIN FETCH refM.user refU
+            JOIN FETCH r.recipientMember recM
+            JOIN FETCH recM.user recU
+            JOIN FETCH recM.category recCat
+            WHERE c.id IN :chapterIds
+            ORDER BY r.createdAt DESC
+            """)
+    List<Referral> findByChapterIdsWithDetails(@Param("chapterIds") List<UUID> chapterIds);
+
+    @Query("""
+            SELECT r FROM Referral r
+            JOIN FETCH r.chapter c
+            JOIN FETCH c.region reg
+            JOIN FETCH r.referringMember refM
+            JOIN FETCH refM.user refU
+            JOIN FETCH r.recipientMember recM
+            JOIN FETCH recM.user recU
+            JOIN FETCH recM.category recCat
+            WHERE (refM.id = :memberId OR recM.id = :memberId)
+            ORDER BY r.createdAt DESC
+            """)
+    List<Referral> findAllForMemberWithDetails(@Param("memberId") UUID memberId);
 }

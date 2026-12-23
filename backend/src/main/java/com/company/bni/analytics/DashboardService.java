@@ -69,10 +69,10 @@ public class DashboardService {
         if (hasRole(principal, "ROLE_SUPER_ADMIN")) {
             totalRegions = regionRepository.count();
             totalChapters = chapterRepository.count();
-            scopedMembers = memberRepository.searchAllMembers(null, MemberStatus.ACTIVE, null);
+            scopedMembers = memberRepository.findAllByStatusWithDetails(MemberStatus.ACTIVE);
             totalActiveMembers = scopedMembers.size();
-            referrals = referralRepository.findAllByStatus(null);
-            conversions = conversionRepository.findAllByStatus(null);
+            referrals = referralRepository.findAllWithDetails();
+            conversions = conversionRepository.findAllWithDetails();
             scopedReferrals = referrals;
             scopedConversions = conversions;
         } else if (hasRole(principal, "ROLE_REGION_ADMIN")) {
@@ -82,20 +82,20 @@ public class DashboardService {
             List<Chapter> chapters = regionIds.isEmpty() ? List.of() : chapterRepository.findByRegionIdInOrderByNameAsc(regionIds);
             totalChapters = chapters.size();
             List<UUID> chapterIds = chapters.stream().map(Chapter::getId).toList();
-            scopedMembers = chapterIds.isEmpty() ? List.of() : memberRepository.searchMembers(chapterIds, null, MemberStatus.ACTIVE, null);
+            scopedMembers = chapterIds.isEmpty() ? List.of() : memberRepository.findByChapterIdsAndStatusWithDetails(chapterIds, MemberStatus.ACTIVE);
             totalActiveMembers = scopedMembers.size();
-            referrals = chapterIds.isEmpty() ? List.of() : referralRepository.findByChapterIdsAndStatus(chapterIds, null);
-            conversions = chapterIds.isEmpty() ? List.of() : conversionRepository.findByChapterIdsAndStatus(chapterIds, null);
+            referrals = chapterIds.isEmpty() ? List.of() : referralRepository.findByChapterIdsWithDetails(chapterIds);
+            conversions = chapterIds.isEmpty() ? List.of() : conversionRepository.findByChapterIdsWithDetails(chapterIds);
             scopedReferrals = referrals;
             scopedConversions = conversions;
         } else if (hasRole(principal, "ROLE_CHAPTER_ADMIN")) {
             List<UUID> chapterIds = chapterAdminAssignmentRepository.findByUserId(principal.getUserId())
                     .stream().map(a -> a.getChapter().getId()).toList();
             totalChapters = chapterIds.size();
-            scopedMembers = chapterIds.isEmpty() ? List.of() : memberRepository.searchMembers(chapterIds, null, MemberStatus.ACTIVE, null);
+            scopedMembers = chapterIds.isEmpty() ? List.of() : memberRepository.findByChapterIdsAndStatusWithDetails(chapterIds, MemberStatus.ACTIVE);
             totalActiveMembers = scopedMembers.size();
-            referrals = chapterIds.isEmpty() ? List.of() : referralRepository.findByChapterIdsAndStatus(chapterIds, null);
-            conversions = chapterIds.isEmpty() ? List.of() : conversionRepository.findByChapterIdsAndStatus(chapterIds, null);
+            referrals = chapterIds.isEmpty() ? List.of() : referralRepository.findByChapterIdsWithDetails(chapterIds);
+            conversions = chapterIds.isEmpty() ? List.of() : conversionRepository.findByChapterIdsWithDetails(chapterIds);
             scopedReferrals = referrals;
             scopedConversions = conversions;
         } else {
@@ -106,12 +106,12 @@ public class DashboardService {
             currentMemberId = self.getId();
             totalChapters = 1;
             List<UUID> chapterIds = List.of(self.getChapter().getId());
-            scopedMembers = memberRepository.searchMembers(chapterIds, null, MemberStatus.ACTIVE, null);
+            scopedMembers = memberRepository.findByChapterIdsAndStatusWithDetails(chapterIds, MemberStatus.ACTIVE);
             totalActiveMembers = scopedMembers.size();
-            referrals = referralRepository.findForMember(self.getId(), "ALL", null);
-            conversions = conversionRepository.findForMember(self.getId(), null);
-            scopedReferrals = referralRepository.findByChapterIdsAndStatus(chapterIds, null);
-            scopedConversions = conversionRepository.findByChapterIdsAndStatus(chapterIds, null);
+            referrals = referralRepository.findAllForMemberWithDetails(self.getId());
+            conversions = conversionRepository.findAllForMemberWithDetails(self.getId());
+            scopedReferrals = referralRepository.findByChapterIdsWithDetails(chapterIds);
+            scopedConversions = conversionRepository.findByChapterIdsWithDetails(chapterIds);
         }
 
         // Date filtering

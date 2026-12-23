@@ -29,9 +29,9 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
             WHERE (:chapterIds IS NULL OR c.id IN :chapterIds)
               AND (:categoryId IS NULL OR cat.id = :categoryId)
               AND (:status IS NULL OR m.status = :status)
-              AND (:search IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(m.businessName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(cat.name) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (:search IS NULL OR LOWER(u.fullName) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+                   OR LOWER(m.businessName) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+                   OR LOWER(cat.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%'))
             ORDER BY u.fullName ASC
             """)
     List<Member> searchMembers(
@@ -49,14 +49,40 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
             JOIN FETCH m.category cat
             WHERE (:categoryId IS NULL OR cat.id = :categoryId)
               AND (:status IS NULL OR m.status = :status)
-              AND (:search IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(m.businessName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(cat.name) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (:search IS NULL OR LOWER(u.fullName) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+                   OR LOWER(m.businessName) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%')
+                   OR LOWER(cat.name) LIKE CONCAT('%', LOWER(CAST(:search AS string)), '%'))
             ORDER BY u.fullName ASC
             """)
     List<Member> searchAllMembers(
             @Param("categoryId") UUID categoryId,
             @Param("status") MemberStatus status,
             @Param("search") String search
+    );
+
+    @Query("""
+            SELECT m FROM Member m
+            JOIN FETCH m.user u
+            JOIN FETCH m.chapter c
+            JOIN FETCH c.region r
+            JOIN FETCH m.category cat
+            WHERE m.status = :status
+            ORDER BY u.fullName ASC
+            """)
+    List<Member> findAllByStatusWithDetails(@Param("status") MemberStatus status);
+
+    @Query("""
+            SELECT m FROM Member m
+            JOIN FETCH m.user u
+            JOIN FETCH m.chapter c
+            JOIN FETCH c.region r
+            JOIN FETCH m.category cat
+            WHERE c.id IN :chapterIds
+              AND m.status = :status
+            ORDER BY u.fullName ASC
+            """)
+    List<Member> findByChapterIdsAndStatusWithDetails(
+            @Param("chapterIds") List<UUID> chapterIds,
+            @Param("status") MemberStatus status
     );
 }
