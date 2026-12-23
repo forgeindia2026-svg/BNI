@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { ArrowRight, CheckCircle2, Clock, Lock, Mail, MessageSquare, Phone, ShieldCheck, User } from 'lucide-react';
 import { useParams } from 'react-router-dom';
+import { API_ORIGIN } from '../services/api';
 import type { ApiResponse } from '../types/auth';
 import type { PublicReferralProfile } from '../types/referral';
 
@@ -23,7 +24,7 @@ export function PublicEnquiryPage() {
   useEffect(() => {
     if (!token) return;
     axios
-      .get<ApiResponse<PublicReferralProfile>>(`/api/v1/public/referrals/${token}`)
+      .get<ApiResponse<PublicReferralProfile>>(`${API_ORIGIN}/api/v1/public/referrals/${token}`)
       .then((res) => {
         setProfile(res.data.data);
         if (res.data.data.alreadySubmitted) setSubmitted(true);
@@ -37,7 +38,7 @@ export function PublicEnquiryPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await axios.post(`/api/v1/public/referrals/${token}/enquiries`, {
+      await axios.post(`${API_ORIGIN}/api/v1/public/referrals/${token}/enquiries`, {
         customerName,
         customerPhone,
         customerEmail: customerEmail || null,

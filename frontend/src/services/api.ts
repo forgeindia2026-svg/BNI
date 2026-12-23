@@ -17,8 +17,10 @@ export const tokenStorage = {
   },
 };
 
+export const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 export const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: `${API_ORIGIN}/api/v1`,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -52,7 +54,7 @@ api.interceptors.response.use(
 
       if (!refreshPromise) {
         refreshPromise = axios
-          .post<ApiResponse<AuthResponse>>('/api/v1/auth/refresh', { refreshToken })
+          .post<ApiResponse<AuthResponse>>(`${API_ORIGIN}/api/v1/auth/refresh`, { refreshToken })
           .then((res) => {
             const { accessToken, refreshToken: newRefresh } = res.data.data;
             tokenStorage.setTokens(accessToken, newRefresh);

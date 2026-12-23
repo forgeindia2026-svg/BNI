@@ -19,6 +19,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { API_ORIGIN } from '../services/api';
 import { PublicFooter } from '../components/PublicFooter';
 import { PublicNavbar } from '../components/PublicNavbar';
 import type { ApiResponse } from '../types/auth';
@@ -125,7 +126,7 @@ export function HomePage() {
 
   useEffect(() => {
     axios
-      .get<ApiResponse<PublicSiteInfo>>('/api/v1/public/site-info')
+      .get<ApiResponse<PublicSiteInfo>>(`${API_ORIGIN}/api/v1/public/site-info`)
       .then((res) => setSiteInfo(res.data.data))
       .catch(() => {});
   }, []);
