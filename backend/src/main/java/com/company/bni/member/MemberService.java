@@ -141,16 +141,16 @@ public class MemberService {
     @Transactional(readOnly = true)
     public List<MemberResponse> searchDirectory(UUID chapterId, UUID categoryId, MemberStatus status,
                                                 String search, CustomUserDetails principal) {
-        String normalizedSearch = (search != null && !search.isBlank()) ? search.trim() : null;
+        String normalizedSearch = (search != null && !search.isBlank()) ? search.trim().toLowerCase() : null;
+
+        List<Member> baseMembers;
+        MemberStatus effectiveStatus = status;
 
         if (hasRole(principal, "ROLE_SUPER_ADMIN")) {
-            List<Member> members = chapterId != null
-                    ? memberRepository.searchMembers(List.of(chapterId), categoryId, status, normalizedSearch)
-                    : memberRepository.searchAllMembers(categoryId, status, normalizedSearch);
-            return members.stream().map(MemberResponse::from).toList();
-        }
-
-        if (hasRole(principal, "ROLE_REGION_ADMIN")) {
+            baseMembers = chapterId != null
+                    ? memberRepository.findByChapterIdsWithDetails(List.of(chapterId))
+                    : memberRepository.findAllWithDetails();
+        } else if (hasRole(principal, "ROLE_REGION_ADMIN")) {
             List<UUID> regionIds = regionAdminAssignmentRepository.findByUserId(principal.getUserId())
                     .stream().map(a -> a.getRegion().getId()).toList();
             if (regionIds.isEmpty()) return List.of();
@@ -161,11 +161,8 @@ public class MemberService {
                 throw new AccessDeniedException("Not authorised for this chapter");
             }
             List<UUID> filterIds = chapterId != null ? List.of(chapterId) : allowedChapterIds;
-            return memberRepository.searchMembers(filterIds, categoryId, status, normalizedSearch)
-                    .stream().map(MemberResponse::from).toList();
-        }
-
-        if (hasRole(principal, "ROLE_CHAPTER_ADMIN")) {
+            baseMembers = memberRepository.findByChapterIdsWithDetails(filterIds);
+        } else if (hasRole(principal, "ROLE_CHAPTER_ADMIN")) {
             List<UUID> allowedChapterIds = chapterAdminAssignmentRepository.findByUserId(principal.getUserId())
                     .stream().map(a -> a.getChapter().getId()).toList();
             if (allowedChapterIds.isEmpty()) return List.of();
@@ -173,19 +170,29 @@ public class MemberService {
                 throw new AccessDeniedException("Not authorised for this chapter");
             }
             List<UUID> filterIds = chapterId != null ? List.of(chapterId) : allowedChapterIds;
-            return memberRepository.searchMembers(filterIds, categoryId, status, normalizedSearch)
-                    .stream().map(MemberResponse::from).toList();
+            baseMembers = memberRepository.findByChapterIdsWithDetails(filterIds);
+        } else {
+            // BUSINESS_MEMBER: scoped to their own chapter and active members
+            Member self = memberRepository.findByUserId(principal.getUserId())
+                    .orElseThrow(() -> new AccessDeniedException("Member profile not found"));
+            UUID ownChapterId = self.getChapter().getId();
+            if (chapterId != null && !chapterId.equals(ownChapterId)) {
+                throw new AccessDeniedException("Not authorised to view another chapter's directory");
+            }
+            effectiveStatus = MemberStatus.ACTIVE;
+            baseMembers = memberRepository.findByChapterIdsWithDetails(List.of(ownChapterId));
         }
 
-        // BUSINESS_MEMBER: scoped to their own chapter and active members
-        Member self = memberRepository.findByUserId(principal.getUserId())
-                .orElseThrow(() -> new AccessDeniedException("Member profile not found"));
-        UUID ownChapterId = self.getChapter().getId();
-        if (chapterId != null && !chapterId.equals(ownChapterId)) {
-            throw new AccessDeniedException("Not authorised to view another chapter's directory");
-        }
-        return memberRepository.searchMembers(List.of(ownChapterId), categoryId, MemberStatus.ACTIVE, normalizedSearch)
-                .stream().map(MemberResponse::from).toList();
+        final MemberStatus targetStatus = effectiveStatus;
+        return baseMembers.stream()
+                .filter(m -> categoryId == null || m.getCategory().getId().equals(categoryId))
+                .filter(m -> targetStatus == null || m.getStatus() == targetStatus)
+                .filter(m -> normalizedSearch == null
+                        || m.getUser().getFullName().toLowerCase().contains(normalizedSearch)
+                        || m.getBusinessName().toLowerCase().contains(normalizedSearch)
+                        || m.getCategory().getName().toLowerCase().contains(normalizedSearch))
+                .map(MemberResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)

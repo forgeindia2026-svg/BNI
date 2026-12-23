@@ -85,4 +85,25 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
             @Param("chapterIds") List<UUID> chapterIds,
             @Param("status") MemberStatus status
     );
+
+    @Query("""
+            SELECT m FROM Member m
+            JOIN FETCH m.user u
+            JOIN FETCH m.chapter c
+            JOIN FETCH c.region r
+            JOIN FETCH m.category cat
+            ORDER BY u.fullName ASC
+            """)
+    List<Member> findAllWithDetails();
+
+    @Query("""
+            SELECT m FROM Member m
+            JOIN FETCH m.user u
+            JOIN FETCH m.chapter c
+            JOIN FETCH c.region r
+            JOIN FETCH m.category cat
+            WHERE c.id IN :chapterIds
+            ORDER BY u.fullName ASC
+            """)
+    List<Member> findByChapterIdsWithDetails(@Param("chapterIds") List<UUID> chapterIds);
 }
