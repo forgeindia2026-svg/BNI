@@ -37,6 +37,7 @@ export function MembersPage() {
   const [businessDescription, setBusinessDescription] = useState('');
   const [onboardPhoto, setOnboardPhoto] = useState<string | null>(null);
   const [uploadingMemberId, setUploadingMemberId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<{ src: string; name: string; subtitle?: string } | null>(null);
 
   const loadDirectory = async (searchTerm = search, catId = filterCategory) => {
@@ -71,7 +72,9 @@ export function MembersPage() {
 
   const handleOnboard = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
+    setSubmitting(true);
     const isCustom = categoryId === '__OTHER__';
     try {
       await api.post('/admin/members', {
@@ -106,6 +109,8 @@ export function MembersPage() {
       const data = (err as { response?: { data?: { message?: string; fieldErrors?: Record<string, string> } } })?.response?.data;
       const details = data?.fieldErrors ? Object.values(data.fieldErrors).join(', ') : '';
       setError(details || data?.message || 'Failed to onboard member');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -278,9 +283,10 @@ export function MembersPage() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+              disabled={submitting}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
-              Onboard Member
+              {submitting ? 'Onboarding...' : 'Onboard Member'}
             </button>
           </div>
           </div>
