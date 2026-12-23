@@ -1,16 +1,20 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function LoginPage() {
-  const { login, logout } = useAuth();
+  const { user, loading, login, logout } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  if (!loading && user && user.roles.includes('BUSINESS_MEMBER')) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,7 +28,7 @@ export function LoginPage() {
         setError('Admin accounts must sign in via the separate Admin Portal (/admin).');
         return;
       }
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     } catch (err: unknown) {
       const axiosErr = err as {
         message?: string;

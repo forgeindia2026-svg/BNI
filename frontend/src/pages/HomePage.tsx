@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API_ORIGIN } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { PublicFooter } from '../components/PublicFooter';
 import { PublicNavbar } from '../components/PublicNavbar';
 import type { ApiResponse } from '../types/auth';
@@ -115,6 +116,7 @@ const PROCESS_STEPS = [
 ];
 
 export function HomePage() {
+  const { user } = useAuth();
   const [siteInfo, setSiteInfo] = useState<PublicSiteInfo>({
     categories: [],
     testimonials: [],
@@ -200,10 +202,10 @@ export function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                to="/login"
+                to={user ? '/dashboard' : '/login'}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-7 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/25 transition hover:from-amber-300 hover:to-amber-400"
               >
-                Member Portal Login
+                {user ? 'Open Member Dashboard' : 'Member Portal Login'}
               </Link>
             </div>
           </div>

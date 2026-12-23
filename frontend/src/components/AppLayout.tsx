@@ -196,6 +196,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             View My Profile →
           </div>
         </Link>
+        <Link
+          to="/"
+          onClick={() => setMobileMenuOpen(false)}
+          className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20"
+        >
+          Public Website
+        </Link>
         <button
           onClick={async () => {
             await logout();
