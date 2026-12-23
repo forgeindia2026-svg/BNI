@@ -1,0 +1,39 @@
+databases:
+  - name: bni-postgres
+    databaseName: bni_platform
+    user: bni_user
+    plan: free
+
+services:
+  - type: web
+    name: bni-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: bni-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: bni-postgres
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: bni-postgres
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: bni-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: bni-postgres
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://*.vercel.app,https://*.onrender.com,http://localhost:5173,http://localhost:5174,http://localhost:5175
