@@ -343,16 +343,24 @@ export function HomePage() {
               Active business verticals represented in BNI Sadhum.
             </p>
           </div>
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5 sm:gap-3">
-            {siteInfo.categories.map((cat) => (
-              <span
-                key={cat}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold capitalize text-slate-800 shadow-sm sm:text-sm"
-              >
-                <span className="h-2 w-2 rounded-full bg-brand-600" />
-                {cat}
-              </span>
-            ))}
+          <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-3">
+            {[...siteInfo.categories]
+              .sort((a, b) => {
+                const aIsIt = a.trim().toUpperCase() === 'IT';
+                const bIsIt = b.trim().toUpperCase() === 'IT';
+                if (aIsIt && !bIsIt) return -1;
+                if (!aIsIt && bIsIt) return 1;
+                return a.localeCompare(b);
+              })
+              .map((cat) => (
+                <div
+                  key={cat}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold capitalize text-slate-800 shadow-2xs sm:text-sm"
+                >
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-brand-600" />
+                  <span className="truncate">{cat}</span>
+                </div>
+              ))}
           </div>
         </section>
       )}
