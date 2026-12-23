@@ -359,7 +359,7 @@ export function BniMediaPage() {
   const totalUnread = partners.reduce((acc, p) => acc + p.unreadCount, 0);
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20">
+    <div className={tab === 'REELS' ? 'min-h-screen bg-black pb-14' : 'min-h-screen bg-slate-50 pb-20'}>
       {/* Instagram-style Top App Bar */}
       <header
         className={`sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur ${
@@ -407,7 +407,7 @@ export function BniMediaPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-3 pt-3 sm:px-4">
+      <main className={tab === 'REELS' ? 'mx-auto max-w-md px-0 pt-0' : 'mx-auto max-w-2xl px-3 pt-3 sm:px-4'}>
 
       {error && (
         <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-700 ring-1 ring-red-200">
@@ -1037,7 +1037,7 @@ export function BniMediaPage() {
               const idx = Math.round(el.scrollTop / Math.max(el.clientHeight, 1));
               if (idx !== activeReelIdx) setActiveReelIdx(idx);
             }}
-            className="h-[calc(100vh-15rem)] min-h-[480px] snap-y snap-mandatory overflow-y-auto rounded-3xl bg-black shadow-2xl scrollbar-none"
+            className="h-[calc(100dvh-3.5rem)] md:my-2 md:h-[calc(100vh-8.5rem)] snap-y snap-mandatory overflow-y-auto bg-black md:rounded-3xl md:shadow-2xl scrollbar-none"
           >
             {posts.map((p, idx) => {
               const canDelete = isAdmin || p.author.userId === user?.id;
@@ -1193,7 +1193,7 @@ export function BniMediaPage() {
 
           {/* Desktop Prev / Next Reel Arrows */}
           {posts.length > 1 && (
-            <div className="mt-3 flex items-center justify-center gap-3">
+            <div className="mt-3 hidden items-center justify-center gap-3 md:flex">
               <button
                 type="button"
                 disabled={activeReelIdx === 0}
@@ -2058,13 +2058,23 @@ export function BniMediaPage() {
       </main>
 
       {/* Instagram-style Fixed Bottom Navigation Bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur">
+      <nav
+        className={`fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur ${
+          tab === 'REELS'
+            ? 'border-white/15 bg-black/95 text-white'
+            : 'border-slate-200 bg-white/95'
+        }`}
+      >
         <div className="mx-auto grid h-14 max-w-2xl grid-cols-5">
           <button
             type="button"
             onClick={() => setTab('FEED')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
-              tab === 'FEED' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+              tab === 'FEED'
+                ? 'text-slate-900'
+                : tab === 'REELS'
+                  ? 'text-zinc-400 hover:text-white'
+                  : 'text-slate-400 hover:text-slate-700'
             }`}
           >
             <Home className={`h-5 w-5 ${tab === 'FEED' ? 'stroke-[2.5]' : ''}`} />
@@ -2075,7 +2085,11 @@ export function BniMediaPage() {
             type="button"
             onClick={() => setTab('SEARCH')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
-              tab === 'SEARCH' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+              tab === 'SEARCH'
+                ? 'text-slate-900'
+                : tab === 'REELS'
+                  ? 'text-zinc-400 hover:text-white'
+                  : 'text-slate-400 hover:text-slate-700'
             }`}
           >
             <Search className={`h-5 w-5 ${tab === 'SEARCH' ? 'stroke-[2.5]' : ''}`} />
@@ -2086,7 +2100,9 @@ export function BniMediaPage() {
             type="button"
             onClick={() => setTab('REELS')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
-              tab === 'REELS' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+              tab === 'REELS'
+                ? 'text-white'
+                : 'text-slate-400 hover:text-slate-700'
             }`}
           >
             <Film className={`h-5 w-5 ${tab === 'REELS' ? 'stroke-[2.5]' : ''}`} />
@@ -2097,7 +2113,11 @@ export function BniMediaPage() {
             type="button"
             onClick={() => setTab('MESSAGES')}
             className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
-              tab === 'MESSAGES' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+              tab === 'MESSAGES'
+                ? 'text-slate-900'
+                : tab === 'REELS'
+                  ? 'text-zinc-400 hover:text-white'
+                  : 'text-slate-400 hover:text-slate-700'
             }`}
           >
             <div className="relative">
@@ -2115,7 +2135,11 @@ export function BniMediaPage() {
             type="button"
             onClick={() => setTab('PROFILE')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
-              tab === 'PROFILE' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+              tab === 'PROFILE'
+                ? 'text-slate-900'
+                : tab === 'REELS'
+                  ? 'text-zinc-400 hover:text-white'
+                  : 'text-slate-400 hover:text-slate-700'
             }`}
           >
             <UserIcon className={`h-5 w-5 ${tab === 'PROFILE' ? 'stroke-[2.5]' : ''}`} />
