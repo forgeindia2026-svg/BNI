@@ -407,7 +407,15 @@ export function BniMediaPage() {
         </div>
       </header>
 
-      <main className={tab === 'REELS' ? 'mx-auto max-w-md px-0 pt-0' : 'mx-auto max-w-2xl px-3 pt-3 sm:px-4'}>
+      <main
+        className={
+          tab === 'REELS'
+            ? 'mx-auto max-w-md px-0 pt-0'
+            : tab === 'FEED'
+              ? 'mx-auto max-w-xl px-0 pt-0 sm:px-4 sm:pt-3'
+              : 'mx-auto max-w-2xl px-3 pt-3 sm:px-4'
+        }
+      >
 
       {error && (
         <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-700 ring-1 ring-red-200">
@@ -417,15 +425,15 @@ export function BniMediaPage() {
 
       {/* Stories Strip (Shown on Feed) */}
       {tab === 'FEED' && (
-        <div className="mb-5 flex items-center gap-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="flex items-center gap-3.5 overflow-x-auto border-b border-slate-100 bg-white px-3.5 py-3 scrollbar-none sm:mb-4 sm:rounded-2xl sm:border sm:border-slate-200">
           <button
             onClick={() => setShowUpload('STORY')}
             className="flex shrink-0 flex-col items-center gap-1.5"
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-brand-500 bg-brand-50 text-brand-600 transition hover:bg-brand-100">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-brand-500 bg-brand-50 text-brand-600 transition hover:bg-brand-100">
               <Plus className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-semibold text-slate-700">Your Story</span>
+            <span className="text-[11px] font-medium text-slate-700">Your story</span>
           </button>
 
           {stories.map((s) => (
@@ -434,12 +442,12 @@ export function BniMediaPage() {
               onClick={() => setActiveStory(s)}
               className="flex shrink-0 flex-col items-center gap-1.5"
             >
-              <div className="rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 p-0.5">
-                <div className="rounded-full bg-white p-0.5">
-                  {renderAvatar(s.author.fullName, s.author.profilePhotoUrl, 'h-12 w-12')}
+              <div className="rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 p-[2.5px]">
+                <div className="rounded-full bg-white p-[2px]">
+                  {renderAvatar(s.author.fullName, s.author.profilePhotoUrl, 'h-14 w-14')}
                 </div>
               </div>
-              <span className="max-w-[64px] truncate text-[11px] font-medium text-slate-700">
+              <span className="max-w-[68px] truncate text-[11px] font-medium text-slate-700">
                 {s.author.fullName}
               </span>
             </button>
@@ -1280,7 +1288,7 @@ export function BniMediaPage() {
           )}
         </div>
       ) : (
-        <div className="mx-auto grid max-w-2xl gap-6">
+        <div className="mx-auto grid max-w-xl gap-0 sm:gap-5">
           {posts.map((p) => {
             const isVideo =
               p.postType === 'REEL' || (p.mediaMimeType && p.mediaMimeType.startsWith('video/'));
@@ -1289,23 +1297,22 @@ export function BniMediaPage() {
             return (
               <article
                 key={p.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                className="overflow-hidden border-b border-slate-100 bg-white sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-sm"
               >
                 {/* Author Header */}
-                <div className="flex items-center justify-between px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    {renderAvatar(p.author.fullName, p.author.profilePhotoUrl, 'h-9 w-9')}
+                <div className="flex items-center justify-between px-3.5 py-2.5">
+                  <div className="flex items-center gap-2.5">
+                    {renderAvatar(p.author.fullName, p.author.profilePhotoUrl, 'h-8 w-8')}
                     <div>
-                      <div className="text-sm font-bold text-slate-900">{p.author.fullName}</div>
+                      <div className="text-[13px] font-bold leading-tight text-slate-900">
+                        {p.author.fullName}
+                      </div>
                       <div className="text-[11px] text-slate-500">
                         {p.author.businessName} • {p.author.categoryName}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
-                      {p.postType}
-                    </span>
+                  <div className="flex items-center gap-1">
                     {canDelete && (
                       <button
                         onClick={() => handleDeletePost(p.id)}
@@ -1319,14 +1326,31 @@ export function BniMediaPage() {
                 </div>
 
                 {/* Media */}
-                <div className="bg-slate-950">
+                <div className="relative bg-black">
                   {isVideo ? (
-                    <video
-                      src={p.mediaUrl}
-                      controls
-                      playsInline
-                      className="mx-auto max-h-[520px] w-full object-contain"
-                    />
+                    <>
+                      <video
+                        src={p.mediaUrl}
+                        autoPlay
+                        loop
+                        muted={reelMuted}
+                        playsInline
+                        onClick={(e) => {
+                          const vid = e.currentTarget;
+                          if (vid.paused) vid.play().catch(() => {});
+                          else vid.pause();
+                        }}
+                        className="mx-auto max-h-[540px] w-full cursor-pointer object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setReelMuted(!reelMuted)}
+                        className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur"
+                        title={reelMuted ? 'Unmute' : 'Mute'}
+                      >
+                        {reelMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                      </button>
+                    </>
                   ) : (
                     <img
                       src={p.mediaUrl}
@@ -1337,48 +1361,47 @@ export function BniMediaPage() {
                 </div>
 
                 {/* Action Bar */}
-                <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center justify-between px-3.5 py-2.5">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={() => handleLike(p.id)}
                       className={`inline-flex items-center gap-1.5 text-xs font-bold transition ${
-                        p.likedByMe ? 'text-rose-600' : 'text-slate-600 hover:text-rose-600'
+                        p.likedByMe ? 'text-rose-600' : 'text-slate-800 hover:text-rose-600'
                       }`}
                     >
-                      <Heart className={`h-5 w-5 ${p.likedByMe ? 'fill-rose-600' : ''}`} />
-                      <span>{p.likesCount}</span>
+                      <Heart className={`h-6 w-6 ${p.likedByMe ? 'fill-rose-600' : ''}`} />
+                      {p.likesCount > 0 && <span>{p.likesCount}</span>}
                     </button>
 
                     <button
                       onClick={() =>
                         setOpenComments((prev) => ({ ...prev, [p.id]: !prev[p.id] }))
                       }
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-slate-950"
                     >
-                      <MessageCircle className="h-5 w-5" />
-                      <span>{p.commentsCount}</span>
+                      <MessageCircle className="h-6 w-6" />
+                      {p.commentsCount > 0 && <span>{p.commentsCount}</span>}
                     </button>
-                  </div>
 
-                  <div className="flex items-center gap-3">
                     <a
                       href={`${p.mediaUrl}?download=true`}
                       download
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                      title="Download"
+                      className="inline-flex items-center text-slate-800 hover:text-slate-950"
                     >
-                      <Download className="h-3.5 w-3.5" />
-                      Download
+                      <Download className="h-5 w-5" />
                     </a>
-                    <button
-                      onClick={() => handleSave(p.id)}
-                      title={p.savedByMe ? 'Remove from Saved' : 'Save'}
-                      className={`rounded-lg p-1.5 transition ${
-                        p.savedByMe ? 'text-amber-600' : 'text-slate-500 hover:text-slate-900'
-                      }`}
-                    >
-                      <Bookmark className={`h-5 w-5 ${p.savedByMe ? 'fill-amber-500' : ''}`} />
-                    </button>
                   </div>
+
+                  <button
+                    onClick={() => handleSave(p.id)}
+                    title={p.savedByMe ? 'Remove from Saved' : 'Save'}
+                    className={`p-1 transition ${
+                      p.savedByMe ? 'text-amber-500' : 'text-slate-800 hover:text-slate-950'
+                    }`}
+                  >
+                    <Bookmark className={`h-6 w-6 ${p.savedByMe ? 'fill-amber-500' : ''}`} />
+                  </button>
                 </div>
 
                 {/* Caption + Instagram-style Toggleable Comments */}
