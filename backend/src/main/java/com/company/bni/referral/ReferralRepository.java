@@ -122,4 +122,25 @@ public interface ReferralRepository extends JpaRepository<Referral, UUID> {
             ORDER BY r.createdAt DESC
             """)
     List<Referral> findAllForMemberWithDetails(@Param("memberId") UUID memberId);
+
+    @Query("""
+            SELECT r FROM Referral r
+            JOIN FETCH r.chapter c
+            JOIN FETCH c.region reg
+            JOIN FETCH r.referringMember refM
+            JOIN FETCH refM.user refU
+            JOIN FETCH r.recipientMember recM
+            JOIN FETCH recM.user recU
+            JOIN FETCH recM.category recCat
+            WHERE (
+                (:direction = 'GIVEN' AND refM.id = :memberId)
+                OR (:direction = 'RECEIVED' AND recM.id = :memberId)
+                OR (:direction = 'ALL' AND (refM.id = :memberId OR recM.id = :memberId))
+            )
+            ORDER BY r.createdAt DESC
+            """)
+    List<Referral> findForMemberByDirection(
+            @Param("memberId") UUID memberId,
+            @Param("direction") String direction
+    );
 }

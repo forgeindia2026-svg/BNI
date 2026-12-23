@@ -126,7 +126,10 @@ public class ReferralService {
         String dir = (direction != null && !direction.isBlank()) ? direction.toUpperCase() : "ALL";
 
         if (hasRole(principal, "ROLE_SUPER_ADMIN")) {
-            return referralRepository.findAllByStatus(status).stream()
+            List<Referral> list = (status == null)
+                    ? referralRepository.findAllWithDetails()
+                    : referralRepository.findAllByStatus(status);
+            return list.stream()
                     .map(r -> ReferralResponse.from(r, null))
                     .toList();
         }
@@ -138,7 +141,10 @@ public class ReferralService {
             List<UUID> chapterIds = chapterRepository.findByRegionIdInOrderByNameAsc(regionIds)
                     .stream().map(Chapter::getId).toList();
             if (chapterIds.isEmpty()) return List.of();
-            return referralRepository.findByChapterIdsAndStatus(chapterIds, status).stream()
+            List<Referral> list = (status == null)
+                    ? referralRepository.findByChapterIdsWithDetails(chapterIds)
+                    : referralRepository.findByChapterIdsAndStatus(chapterIds, status);
+            return list.stream()
                     .map(r -> ReferralResponse.from(r, null))
                     .toList();
         }
@@ -147,14 +153,20 @@ public class ReferralService {
             List<UUID> chapterIds = chapterAdminAssignmentRepository.findByUserId(principal.getUserId())
                     .stream().map(a -> a.getChapter().getId()).toList();
             if (chapterIds.isEmpty()) return List.of();
-            return referralRepository.findByChapterIdsAndStatus(chapterIds, status).stream()
+            List<Referral> list = (status == null)
+                    ? referralRepository.findByChapterIdsWithDetails(chapterIds)
+                    : referralRepository.findByChapterIdsAndStatus(chapterIds, status);
+            return list.stream()
                     .map(r -> ReferralResponse.from(r, null))
                     .toList();
         }
 
         Member member = memberRepository.findByUserId(principal.getUserId())
                 .orElseThrow(() -> new AccessDeniedException("Member profile not found"));
-        return referralRepository.findForMember(member.getId(), dir, status).stream()
+        List<Referral> list = (status == null)
+                ? referralRepository.findForMemberByDirection(member.getId(), dir)
+                : referralRepository.findForMember(member.getId(), dir, status);
+        return list.stream()
                 .map(r -> ReferralResponse.fromForViewer(
                         r,
                         null,
