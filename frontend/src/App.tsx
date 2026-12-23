@@ -2,7 +2,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { AboutPage } from './pages/AboutPage';
-import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { BniMediaPage } from './pages/BniMediaPage';
 import { CategoriesPage } from './pages/CategoriesPage';
@@ -35,8 +34,6 @@ export function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/admin" element={<AdminLoginPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/public/referrals/:token" element={<PublicEnquiryPage />} />
           <Route
             path="/dashboard"
