@@ -16,6 +16,7 @@ export function CategoriesPage() {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const loadCategories = async () => {
     setLoading(true);
@@ -35,7 +36,9 @@ export function CategoriesPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     setError(null);
+    setSaving(true);
     try {
       await api.post('/admin/categories', { name, description });
       setName('');
@@ -43,8 +46,12 @@ export function CategoriesPage() {
       setShowForm(false);
       loadCategories();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg || 'Failed to create category');
+      const axiosErr = err as { message?: string; response?: { status?: number; data?: { message?: string } } };
+      const msg = axiosErr?.response?.data?.message;
+      const status = axiosErr?.response?.status;
+      setError(msg || (status ? `Request failed (HTTP ${status})` : axiosErr?.message || 'Failed to create category'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -110,9 +117,10 @@ export function CategoriesPage() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+              disabled={saving}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
-              Save Category
+              {saving ? 'Saving...' : 'Save Category'}
             </button>
           </div>
         </form>
