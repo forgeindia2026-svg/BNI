@@ -13,7 +13,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (!loading && user && user.roles.includes('BUSINESS_MEMBER')) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,7 +28,7 @@ export function LoginPage() {
         setError('Admin accounts must sign in via the separate Admin Portal (/admin).');
         return;
       }
-      navigate('/dashboard', { replace: true });
+      navigate('/', { replace: true });
     } catch (err: unknown) {
       const axiosErr = err as {
         message?: string;

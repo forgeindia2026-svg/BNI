@@ -7,6 +7,7 @@ import {
   Building2,
   Clapperboard,
   Globe2,
+  Home,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -279,17 +280,20 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         aria-label="Mobile Navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-amber-500/20 bg-gradient-to-r from-[#0a0f1d] via-[#111827] to-[#17253b] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(10,15,29,0.25)] backdrop-blur-md lg:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5">
+        <div className="mx-auto grid max-w-md grid-cols-6">
           {[
-            { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
+            { to: '/', label: 'Home', icon: Home },
+            { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
             { to: '/members', label: 'Members', icon: Users },
             { to: '/referrals', label: 'Referrals', icon: Share2 },
             { to: '/media', label: 'Media', icon: Clapperboard },
           ].map((tab) => {
             const Icon = tab.icon;
             const active =
-              location.pathname === tab.to ||
-              (tab.to !== '/dashboard' && location.pathname.startsWith(tab.to));
+              tab.to === '/'
+                ? location.pathname === '/'
+                : location.pathname === tab.to ||
+                  (tab.to !== '/dashboard' && location.pathname.startsWith(tab.to));
             return (
               <Link
                 key={tab.to}
