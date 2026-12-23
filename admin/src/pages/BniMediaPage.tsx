@@ -8,19 +8,21 @@ import {
   Download,
   Film,
   Heart,
+  Home,
   Image as ImageIcon,
   MessageCircle,
   Play,
   Plus,
+  PlusSquare,
   Search,
   Send,
   Trash2,
+  User as UserIcon,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { AppLayout } from '../components/AppLayout';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import type { ApiResponse } from '../types/auth';
@@ -31,6 +33,7 @@ type MediaTab = 'FEED' | 'REELS' | 'SEARCH' | 'MESSAGES' | 'PROFILE';
 
 export function BniMediaPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const isAdmin =
     user?.roles.includes('SUPER_ADMIN') || user?.roles.includes('CHAPTER_ADMIN');
 
@@ -356,45 +359,55 @@ export function BniMediaPage() {
   const totalUnread = partners.reduce((acc, p) => acc + p.unreadCount, 0);
 
   return (
-    <AppLayout>
-      {/* Header + Create Actions (hidden on mobile when watching Reels so Reels fills the screen) */}
-      <div
-        className={`mb-4 flex-wrap items-center justify-between gap-3 ${
-          tab === 'REELS' ? 'hidden md:flex' : 'flex'
+    <div className="min-h-screen bg-slate-50 pb-20">
+      {/* Instagram-style Top App Bar */}
+      <header
+        className={`sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur ${
+          tab === 'REELS' ? 'hidden md:block' : 'block'
         }`}
       >
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">BNI Media</h1>
-          <p className="text-xs text-slate-600 sm:text-sm">
-            Share business posters, reels, 24h stories, save content, and message chapter members.
-          </p>
-        </div>
-      </div>
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-3 sm:px-4">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate('/dashboard')}
+              title="Back to Dashboard"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <span className="text-lg font-black tracking-tight text-slate-900">
+              BNI <span className="text-brand-600">Media</span>
+            </span>
+          </div>
 
-      {/* Sub-Navigation Tabs */}
-      <div className="mb-5 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs">
-        {(
-          [
-            { id: 'FEED', label: 'Feed' },
-            { id: 'REELS', label: 'Reels' },
-            { id: 'SEARCH', label: 'Search' },
-            { id: 'MESSAGES', label: totalUnread > 0 ? `Messages (${totalUnread})` : 'Messages' },
-            { id: 'PROFILE', label: 'Profile' },
-          ] as { id: MediaTab; label: string }[]
-        ).map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-xl px-4 py-2 text-xs font-bold transition sm:flex-none sm:text-sm ${
-              tab === t.id
-                ? 'bg-gradient-to-r from-[#0a0f1d] to-[#1e3a5f] text-amber-300 shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowUpload('POST')}
+              title="Create Post"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100"
+            >
+              <PlusSquare className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('MESSAGES')}
+              title="Messages"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100"
+            >
+              <Send className="h-5 w-5" />
+              {totalUnread > 0 && (
+                <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                  {totalUnread}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-2xl px-3 pt-3 sm:px-4">
 
       {error && (
         <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-medium text-red-700 ring-1 ring-red-200">
@@ -2042,6 +2055,74 @@ export function BniMediaPage() {
           </div>
         );
       })()}
-    </AppLayout>
+      </main>
+
+      {/* Instagram-style Fixed Bottom Navigation Bar */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto grid h-14 max-w-2xl grid-cols-5">
+          <button
+            type="button"
+            onClick={() => setTab('FEED')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+              tab === 'FEED' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Home className={`h-5 w-5 ${tab === 'FEED' ? 'stroke-[2.5]' : ''}`} />
+            <span>Feed</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('SEARCH')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+              tab === 'SEARCH' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Search className={`h-5 w-5 ${tab === 'SEARCH' ? 'stroke-[2.5]' : ''}`} />
+            <span>Search</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('REELS')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+              tab === 'REELS' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <Film className={`h-5 w-5 ${tab === 'REELS' ? 'stroke-[2.5]' : ''}`} />
+            <span>Reels</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('MESSAGES')}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+              tab === 'MESSAGES' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <div className="relative">
+              <MessageCircle className={`h-5 w-5 ${tab === 'MESSAGES' ? 'stroke-[2.5]' : ''}`} />
+              {totalUnread > 0 && (
+                <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">
+                  {totalUnread}
+                </span>
+              )}
+            </div>
+            <span>Messages</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('PROFILE')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+              tab === 'PROFILE' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-700'
+            }`}
+          >
+            <UserIcon className={`h-5 w-5 ${tab === 'PROFILE' ? 'stroke-[2.5]' : ''}`} />
+            <span>Profile</span>
+          </button>
+        </div>
+      </nav>
+    </div>
   );
 }
