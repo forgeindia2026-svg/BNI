@@ -279,7 +279,7 @@ export function AppLayout({
 
       <main
         className={`flex-1 overflow-x-hidden ${
-          noPadding ? 'p-0 pb-20 lg:pb-0' : 'p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8'
+          noPadding ? 'bg-[#0B1120] p-0 pb-14 lg:pb-0' : 'p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8'
         }`}
       >
         {children}
