@@ -134,6 +134,7 @@ export function BniMediaPage() {
   // Instagram Reels Player state
   const reelsContainerRef = useRef<HTMLDivElement | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const feedVideoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const [activeReelIdx, setActiveReelIdx] = useState(0);
   const [reelMuted, setReelMuted] = useState(true);
   const [pausedReels, setPausedReels] = useState<Record<string, boolean>>({});
@@ -190,6 +191,47 @@ export function BniMediaPage() {
       }
     });
   }, [tab, activeReelIdx, posts, pausedReels]);
+
+  useEffect(() => {
+    if (tab !== 'FEED') {
+      Object.values(feedVideoRefs.current).forEach((v) => v?.pause());
+      return;
+    }
+    const ratios = new Map<Element, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+        let bestEl: HTMLVideoElement | null = null;
+        let bestRatio = 0.45;
+        Object.values(feedVideoRefs.current).forEach((vid) => {
+          if (!vid) return;
+          const r = ratios.get(vid) ?? 0;
+          if (r > bestRatio) {
+            bestRatio = r;
+            bestEl = vid;
+          }
+        });
+        Object.values(feedVideoRefs.current).forEach((vid) => {
+          if (!vid) return;
+          if (vid === bestEl) {
+            vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
+        });
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+    Object.values(feedVideoRefs.current).forEach((vid) => {
+      if (vid) observer.observe(vid);
+    });
+    return () => {
+      observer.disconnect();
+      Object.values(feedVideoRefs.current).forEach((v) => v?.pause());
+    };
+  }, [tab, posts]);
 
   // Messages
   const [partners, setPartners] = useState<ChatPartner[]>([]);
@@ -1330,15 +1372,23 @@ export function BniMediaPage() {
                   {isVideo ? (
                     <>
                       <video
+                        ref={(el) => {
+                          feedVideoRefs.current[p.id] = el;
+                        }}
                         src={p.mediaUrl}
-                        autoPlay
                         loop
                         muted={reelMuted}
                         playsInline
                         onClick={(e) => {
                           const vid = e.currentTarget;
-                          if (vid.paused) vid.play().catch(() => {});
-                          else vid.pause();
+                          if (vid.paused) {
+                            Object.values(feedVideoRefs.current).forEach((other) => {
+                              if (other && other !== vid) other.pause();
+                            });
+                            vid.play().catch(() => {});
+                          } else {
+                            vid.pause();
+                          }
                         }}
                         className="mx-auto max-h-[540px] w-full cursor-pointer object-contain"
                       />
