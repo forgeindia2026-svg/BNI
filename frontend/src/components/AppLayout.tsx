@@ -30,7 +30,13 @@ interface NotificationItem {
   createdAt: string;
 }
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
+export function AppLayout({
+  children,
+  noPadding = false,
+}: {
+  children: React.ReactNode;
+  noPadding?: boolean;
+}) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -271,7 +277,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {sidebarContent}
       </aside>
 
-      <main className="flex-1 overflow-x-hidden p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8">
+      <main
+        className={`flex-1 overflow-x-hidden ${
+          noPadding ? 'p-0 pb-20 lg:pb-0' : 'p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8'
+        }`}
+      >
         {children}
       </main>
 

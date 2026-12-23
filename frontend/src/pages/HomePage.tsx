@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API_ORIGIN } from '../services/api';
+import { AppLayout } from '../components/AppLayout';
 import { useAuth } from '../context/AuthContext';
 import { PublicFooter } from '../components/PublicFooter';
 import { PublicNavbar } from '../components/PublicNavbar';
@@ -141,9 +142,9 @@ export function HomePage() {
     setContactPhone('');
   };
 
-  return (
+  const content = (
     <div className="min-h-screen bg-white text-slate-900">
-      <PublicNavbar />
+      {!user && <PublicNavbar />}
 
       {/* MASS Poster-Inspired Hero Section */}
       <section className="relative overflow-hidden bg-neutral-950 text-white">
@@ -505,4 +506,6 @@ export function HomePage() {
       <PublicFooter />
     </div>
   );
+
+  return user ? <AppLayout noPadding>{content}</AppLayout> : content;
 }
