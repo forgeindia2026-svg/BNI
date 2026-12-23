@@ -42,14 +42,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [showNotif, setShowNotif] = useState(false);
+  const [toastNotif, setToastNotif] = useState<NotificationItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const loadNotifications = () => {
     api
       .get<ApiResponse<{ unreadCount: number; items: NotificationItem[] }>>('/notifications')
       .then((res) => {
+        const items = res.data.data.items;
         setUnreadCount(res.data.data.unreadCount);
-        setNotifications(res.data.data.items);
+        setNotifications(items);
+        const latestUnread = items.find((n) => !n.readAt);
+        const lastToasted = sessionStorage.getItem('bni_last_toasted_notif');
+        if (latestUnread && latestUnread.id !== lastToasted) {
+          sessionStorage.setItem('bni_last_toasted_notif', latestUnread.id);
+          setToastNotif(latestUnread);
+        }
       })
       .catch(() => {});
   };
@@ -57,7 +65,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     loadNotifications();
     setMobileMenuOpen(false);
+    const interval = setInterval(loadNotifications, 15000);
+    return () => clearInterval(interval);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!toastNotif) return;
+    const timer = setTimeout(() => setToastNotif(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toastNotif]);
 
   const markRead = async (id: string) => {
     await api.patch(`/notifications/${id}/read`).catch(() => {});
@@ -212,6 +228,38 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-br from-slate-100 via-sky-50/80 to-indigo-100/60 lg:flex-row">
+      {/* Auto-Dismiss 5-Second Top Notification Banner */}
+      {toastNotif && (
+        <div className="fixed left-1/2 top-3 z-50 w-[92%] max-w-md -translate-x-1/2 rounded-2xl border border-amber-400/40 bg-[#0a0f1d]/95 p-3.5 text-white shadow-2xl backdrop-blur-md">
+          <div className="flex items-start gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
+              <Bell className="h-4 w-4" />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                markRead(toastNotif.id);
+                setToastNotif(null);
+                navigate('/referrals');
+              }}
+              className="flex-1 text-left"
+            >
+              <div className="text-xs font-extrabold text-amber-300">{toastNotif.title}</div>
+              <div className="mt-0.5 text-[11px] leading-snug text-slate-200">
+                {toastNotif.message}
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setToastNotif(null)}
+              className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              aria-label="Close notification"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
       {/* Mobile Top Header */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-amber-500/20 bg-gradient-to-r from-[#0a0f1d] via-[#132238] to-[#1e3a5f] px-4 py-3 text-white shadow-md lg:hidden">
         <div className="flex items-center gap-2.5">
