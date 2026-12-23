@@ -242,20 +242,30 @@ export function AppLayout({
           </div>
         </div>
 
-        <div className="relative">
+        <div className="flex items-center gap-1.5">
+          <div className="relative">
+            <button
+              onClick={() => setShowNotif(!showNotif)}
+              className="relative rounded-lg p-1.5 text-white/90 hover:bg-white/15"
+              title="Notifications"
+            >
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-extrabold text-neutral-950">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+            {renderNotificationDropdown(true)}
+          </div>
           <button
-            onClick={() => setShowNotif(!showNotif)}
-            className="relative rounded-lg p-1.5 text-white/90 hover:bg-white/15"
-            title="Notifications"
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="rounded-lg p-1.5 text-white/90 hover:bg-white/15"
+            title="Menu"
           >
-            <Bell className="h-5 w-5" />
-            {unreadCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-extrabold text-neutral-950">
-                {unreadCount}
-              </span>
-            )}
+            <Menu className="h-5 w-5" />
           </button>
-          {renderNotificationDropdown(true)}
         </div>
       </header>
 
@@ -290,7 +300,7 @@ export function AppLayout({
         aria-label="Mobile Navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-amber-500/20 bg-gradient-to-r from-[#0a0f1d] via-[#111827] to-[#17253b] px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(10,15,29,0.25)] backdrop-blur-md lg:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-6">
+        <div className="mx-auto grid max-w-md grid-cols-5">
           {[
             { to: '/', label: 'Home', icon: Home },
             { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -323,16 +333,6 @@ export function AppLayout({
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400 transition hover:text-white"
-          >
-            <span className="flex h-7 w-11 items-center justify-center rounded-full">
-              <Menu className="h-4 w-4" />
-            </span>
-            <span>More</span>
-          </button>
         </div>
       </nav>
     </div>
