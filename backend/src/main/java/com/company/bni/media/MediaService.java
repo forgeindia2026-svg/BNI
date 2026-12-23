@@ -41,6 +41,7 @@ public class MediaService {
     private final MemberRepository memberRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final CloudinaryStorageService cloudinaryStorageService;
 
     public MediaService(MediaPostRepository postRepository,
                         MediaPostLikeRepository likeRepository,
@@ -50,7 +51,8 @@ public class MediaService {
                         MediaMessageRepository messageRepository,
                         MemberRepository memberRepository,
                         UserRepository userRepository,
-                        NotificationService notificationService) {
+                        NotificationService notificationService,
+                        CloudinaryStorageService cloudinaryStorageService) {
         this.uploadDir = Paths.get("uploads", "media").toAbsolutePath().normalize();
         try {
             Files.createDirectories(this.uploadDir);
@@ -66,6 +68,7 @@ public class MediaService {
         this.memberRepository = memberRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.cloudinaryStorageService = cloudinaryStorageService;
     }
 
     @Transactional
@@ -74,12 +77,14 @@ public class MediaService {
             throw new BusinessException("Please select an image or video file to upload");
         }
         String normalizedType = (postType != null && postType.equalsIgnoreCase("REEL")) ? "REEL" : "POST";
-        String storedFilename = storeFile(file);
+        String mediaUrl = cloudinaryStorageService.isEnabled()
+                ? cloudinaryStorageService.upload(file, "bni_media/posts")
+                : "/api/v1/media/files/" + storeFile(file);
 
         MediaPost post = new MediaPost();
         post.setAuthorUserId(principal.getUserId());
         post.setPostType(normalizedType);
-        post.setMediaUrl("/api/v1/media/files/" + storedFilename);
+        post.setMediaUrl(mediaUrl);
         post.setMediaMimeType(file.getContentType());
         post.setCaption(caption != null ? caption.trim() : null);
         post = postRepository.save(post);
@@ -157,10 +162,12 @@ public class MediaService {
         if (file == null || file.isEmpty()) {
             throw new BusinessException("Please select an image or short video for your story");
         }
-        String storedFilename = storeFile(file);
+        String mediaUrl = cloudinaryStorageService.isEnabled()
+                ? cloudinaryStorageService.upload(file, "bni_media/stories")
+                : "/api/v1/media/files/" + storeFile(file);
         MediaStory story = new MediaStory();
         story.setAuthorUserId(principal.getUserId());
-        story.setMediaUrl("/api/v1/media/files/" + storedFilename);
+        story.setMediaUrl(mediaUrl);
         story.setMediaMimeType(file.getContentType());
         story.setCaption(caption != null ? caption.trim() : null);
         story.setExpiresAt(Instant.now().plus(24, ChronoUnit.HOURS));
@@ -177,7 +184,7 @@ public class MediaService {
     @Transactional(readOnly = true)
     public List<ChatPartnerResponse> listChatPartners(CustomUserDetails principal) {
         UUID me = principal.getUserId();
-        List<Member> activeMembers = memberRepository.searchAllMembers(null, MemberStatus.ACTIVE, null);
+        List<Member> activeMembers = memberRepository.findAllByStatusWithDetails(MemberStatus.ACTIVE);
         List<ChatPartnerResponse> partners = new ArrayList<>();
         for (Member m : activeMembers) {
             UUID partnerUserId = m.getUser().getId();

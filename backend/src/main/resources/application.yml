@@ -34,6 +34,10 @@ app:
     refresh-token-expiration-ms: ${JWT_REFRESH_EXP_MS:604800000}  # 7 days
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  cloudinary:
+    cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+    api-key: ${CLOUDINARY_API_KEY:}
+    api-secret: ${CLOUDINARY_API_SECRET:}
 
 springdoc:
   api-docs:
