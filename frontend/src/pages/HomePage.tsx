@@ -352,12 +352,14 @@ export function HomePage() {
                 if (!aIsIt && bIsIt) return 1;
                 return a.localeCompare(b);
               })
-              .map((cat) => (
+              .map((cat, idx) => (
                 <div
                   key={cat}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold capitalize text-slate-800 shadow-2xs sm:text-sm"
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold capitalize text-slate-800 shadow-2xs sm:text-sm"
                 >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-brand-600" />
+                  <span className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-brand-50 px-1 text-[11px] font-bold text-brand-700">
+                    {idx + 1}
+                  </span>
                   <span className="truncate">{cat}</span>
                 </div>
               ))}
