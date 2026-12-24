@@ -57,7 +57,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-neutral-500 sm:flex-row sm:text-left">
-          <div>© {new Date().getFullYear()} BNI Sadhum. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} Forge India Connect Pvt. Ltd. All rights reserved.</div>
           <div>Structured Business Networking &amp; Referral Platform</div>
         </div>
       </div>
