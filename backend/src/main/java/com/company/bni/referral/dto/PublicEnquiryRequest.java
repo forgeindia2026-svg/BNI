@@ -15,7 +15,6 @@ public record PublicEnquiryRequest(
         @Email(message = "Invalid email format")
         @Size(max = 255)
         String customerEmail,
-        @NotBlank(message = "Enquiry details are required")
         @Size(max = 2000)
         String enquiryDetails,
         @Size(max = 100)

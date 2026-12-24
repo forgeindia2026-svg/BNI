@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { ArrowRight, CheckCircle2, Clock, Lock, Mail, MessageSquare, Phone, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { API_ORIGIN } from '../services/api';
 import type { ApiResponse } from '../types/auth';
@@ -16,7 +16,6 @@ export function PublicEnquiryPage() {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
-  const [enquiryDetails, setEnquiryDetails] = useState('');
   const [preferredContactTime, setPreferredContactTime] = useState('');
   const [consentGiven, setConsentGiven] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -42,7 +41,6 @@ export function PublicEnquiryPage() {
         customerName,
         customerPhone,
         customerEmail: customerEmail || null,
-        enquiryDetails,
         preferredContactTime: preferredContactTime || null,
         consentGiven,
       });
@@ -192,21 +190,6 @@ export function PublicEnquiryPage() {
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm text-slate-900 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/15"
                   />
                 </div>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Enquiry Details *</label>
-              <div className="relative">
-                <MessageSquare className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                <textarea
-                  required
-                  rows={3}
-                  value={enquiryDetails}
-                  onChange={(e) => setEnquiryDetails(e.target.value)}
-                  placeholder="Briefly describe your requirement..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm text-slate-900 transition focus:border-brand-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600/15"
-                />
               </div>
             </div>
 

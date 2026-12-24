@@ -274,7 +274,9 @@ public class ReferralService {
         referral.setCustomerName(request.customerName().trim());
         referral.setCustomerPhone(request.customerPhone().trim());
         referral.setCustomerEmail(request.customerEmail() != null ? request.customerEmail().trim() : null);
-        referral.setDescription(request.enquiryDetails().trim());
+        if (request.enquiryDetails() != null && !request.enquiryDetails().isBlank()) {
+            referral.setDescription(request.enquiryDetails().trim());
+        }
         if (request.preferredContactTime() != null) {
             referral.setPreferredContactTime(request.preferredContactTime().trim());
         }
