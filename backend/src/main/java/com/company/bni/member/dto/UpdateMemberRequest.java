@@ -19,5 +19,16 @@ public record UpdateMemberRequest(
         @Size(max = 255)
         String serviceArea,
         @Size(max = 500)
-        String changeReason
-) {}
+        String changeReason,
+        @Size(max = 150)
+        String fullName,
+        @Size(max = 255)
+        String email,
+        @Size(max = 30)
+        String mobile
+) {
+    public UpdateMemberRequest(UUID categoryId, String businessName, String businessDescription,
+                               String website, String address, String serviceArea, String changeReason) {
+        this(categoryId, businessName, businessDescription, website, address, serviceArea, changeReason, null, null, null);
+    }
+}

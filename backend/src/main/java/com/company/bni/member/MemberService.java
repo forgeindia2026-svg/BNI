@@ -237,6 +237,34 @@ public class MemberService {
             ));
         }
 
+        if (isAdmin) {
+            User memberUser = member.getUser();
+            boolean userChanged = false;
+            if (request.fullName() != null && !request.fullName().isBlank()) {
+                memberUser.setFullName(request.fullName().trim());
+                userChanged = true;
+            }
+            if (request.email() != null && !request.email().isBlank()) {
+                String nextEmail = request.email().trim().toLowerCase();
+                if (!nextEmail.equalsIgnoreCase(memberUser.getEmail()) && userRepository.existsByEmailIgnoreCase(nextEmail)) {
+                    throw new BusinessException("Email is already registered", HttpStatus.CONFLICT);
+                }
+                memberUser.setEmail(nextEmail);
+                userChanged = true;
+            }
+            if (request.mobile() != null) {
+                String nextMobile = request.mobile().isBlank() ? null : request.mobile().trim();
+                if (nextMobile != null && !nextMobile.equals(memberUser.getMobile()) && userRepository.existsByMobile(nextMobile)) {
+                    throw new BusinessException("Mobile number is already registered", HttpStatus.CONFLICT);
+                }
+                memberUser.setMobile(nextMobile);
+                userChanged = true;
+            }
+            if (userChanged) {
+                userRepository.save(memberUser);
+            }
+        }
+
         member.setBusinessName(request.businessName().trim());
         member.setBusinessDescription(request.businessDescription());
         member.setWebsite(request.website());
