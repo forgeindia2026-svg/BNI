@@ -131,7 +131,6 @@ export function CategoriesPage() {
           <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
             <tr>
               <th className="px-5 py-3">Name</th>
-              <th className="px-5 py-3">Description</th>
               <th className="px-5 py-3">Status</th>
               {isSuperAdmin && <th className="px-5 py-3 text-right">Action</th>}
             </tr>
@@ -139,13 +138,12 @@ export function CategoriesPage() {
           <tbody className="divide-y divide-slate-200">
             {loading ? (
               <tr>
-                <td colSpan={4} className="px-5 py-6 text-center text-slate-500">Loading categories...</td>
+                <td colSpan={3} className="px-5 py-6 text-center text-slate-500">Loading categories...</td>
               </tr>
             ) : (
               categories.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50">
                   <td className="px-5 py-3 font-medium text-slate-900">{c.name}</td>
-                  <td className="px-5 py-3 text-slate-600">{c.description || '—'}</td>
                   <td className="px-5 py-3">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
