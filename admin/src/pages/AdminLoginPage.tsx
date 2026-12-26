@@ -1,16 +1,24 @@
 import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function AdminLoginPage() {
-  const { login, logout } = useAuth();
+  const { user, loading, login, logout } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  if (
+    !loading &&
+    user &&
+    user.roles.some((r) => r === 'SUPER_ADMIN' || r === 'REGION_ADMIN' || r === 'CHAPTER_ADMIN')
+  ) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +34,7 @@ export function AdminLoginPage() {
         setError('This portal is for Administrators only. Please use the Member Portal.');
         return;
       }
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     } catch (err: unknown) {
       const axiosErr = err as {
         message?: string;
