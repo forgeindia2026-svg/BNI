@@ -12,7 +12,6 @@ import { MembersPage } from './pages/MembersPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ReferralDetailPage } from './pages/ReferralDetailPage';
 import { ReferralsPage } from './pages/ReferralsPage';
-import { RegionsPage } from './pages/RegionsPage';
 import { TestimonialsPage } from './pages/TestimonialsPage';
 
 export function App() {
@@ -43,14 +42,6 @@ export function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/regions"
-            element={
-              <ProtectedRoute>
-                <RegionsPage />
               </ProtectedRoute>
             }
           />

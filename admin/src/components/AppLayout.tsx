@@ -6,7 +6,6 @@ import {
   Bell,
   Building2,
   Clapperboard,
-  Globe2,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -87,7 +86,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
-    { to: '/regions', label: 'Regions', icon: Globe2, show: isSuperAdmin || isRegionAdmin },
     { to: '/chapters', label: 'Chapters', icon: Building2, show: isSuperAdmin || isRegionAdmin || isChapterAdmin },
     { to: '/categories', label: 'Categories', icon: Tags, show: isSuperAdmin || isRegionAdmin || isChapterAdmin },
     { to: '/members', label: 'Members & Directory', icon: Users, show: true },
